@@ -1,0 +1,54 @@
+﻿using DNCS.Application.Features.Notes.Create;
+using DNCS.Application.Features.Notes.Queries;
+using DNCS.Application.Interfaces;
+using DNCS.WEB.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DNCS.WEB.Controllers
+{
+    [Authorize(Roles = "Admin,Employee")]
+    public class NotesController : Controller
+    {
+        private readonly CreateNoteHandler noteHandler;
+        private readonly GetNoteDetailsQueryHandler detailsQueryHandler;
+        private readonly GetMyNotesQueryHandler listQueryHandler;
+        private readonly ICurrentService currentService;
+
+        public NotesController(CreateNoteHandler noteHandler, GetNoteDetailsQueryHandler detailsQueryHandler, GetMyNotesQueryHandler listQueryHandler, ICurrentService service)
+        {
+            currentService = service;
+            this.noteHandler = noteHandler;
+            this.detailsQueryHandler = detailsQueryHandler;
+            this.listQueryHandler = listQueryHandler;
+        }
+        public IActionResult Index()
+        {
+            var employeeId = currentService.GetEmployeeId();
+            var notes = listQueryHandler.HandleASync(employeeId).Result;
+            return View(notes);
+        }
+
+        [Authorize(Policy = "CanCreate")]
+        public async Task<IActionResult> Create(CreateNoteViewModel model)
+        {
+            if(!ModelState.IsValid)
+                       return View(model);
+            var employeeId = currentService.GetEmployeeId();
+            var command = new CreateNoteCommand
+            {
+                Title = model.Title,
+                Content = model.Content,
+                CreatedByEmployeeID = employeeId
+            };
+            var noteId = await noteHandler.HandleAsync(command);
+            return RedirectToAction("Details", new { id = noteId });
+        }
+
+        public async Task<ActionResult> Details(int id)
+        {
+            var noteDetails = await detailsQueryHandler.HandleAsync(id);
+            return View(noteDetails);
+        }
+    }
+}

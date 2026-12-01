@@ -1,0 +1,41 @@
+@model IReadOnlyList<NoteListItemDto>
+@{
+    ViewData["Title"] = "My Notes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Notes</h2>
+    <a asp-action="Create" class="btn btn-primary">Create Note</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">You haven't created any notes yet.</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var note in Model)
+            {
+                <tr>
+                    <td>@note.Title</td>
+                    <td>@note.Status</td>
+                    <td>@note.CreatedOn.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                    <td>
+                        @* FIX: was asp-all-route-id, which isn't a real tag helper, so the id was never sent *@
+                        <a asp-action="Details" asp-route-id="@note.Id">View</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

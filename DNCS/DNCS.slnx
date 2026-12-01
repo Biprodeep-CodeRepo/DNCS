@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../DNCS.Application/DNCS.Application.csproj" />
+  <Project Path="../DNCS.Domain/DNCS.Domain.csproj" />
+  <Project Path="../DNCS.Infrastructure/DNCS.Infrastructure.csproj" />
+  <Project Path="DNCS.WEB.csproj" />
+</Solution>

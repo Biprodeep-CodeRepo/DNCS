@@ -1,0 +1,17 @@
+@model NoteDetailsDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h2>@Model.Title</h2>
+
+<p>
+    <span class="badge bg-secondary">@Model.Status</span>
+    <small class="text-muted ms-2">Last updated: @Model.LastUpdatedOn.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</small>
+</p>
+
+@* FIX (XSS): was @Html.Raw(Model.Content). Raw output means a note containing <script> runs in
+   every reader's browser. Plain @Model.Content HTML-encodes it. white-space keeps line breaks. *@
+<div class="border rounded p-3" style="white-space: pre-wrap;">@Model.Content</div>
+
+<a asp-action="Index" class="btn btn-link mt-3">Back to My Notes</a>
